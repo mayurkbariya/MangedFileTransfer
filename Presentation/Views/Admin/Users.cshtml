@@ -1,0 +1,92 @@
+@model IEnumerable<MangedFileTransfer.Presentation.ViewModels.UserManagementViewModel>
+
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a asp-action="Index" class="text-muted text-decoration-none">Dashboard</a></li>
+                <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">Users</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold text-dark">User Management</h2>
+        <p class="text-muted small">View and manage all registered users in the system.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-2 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-2 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 bg-white rounded-xl">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Files</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="bg-bg-alt border rounded-circle d-flex align-items-center justify-content-center text-dark fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                                        @user.Name[0].ToString().ToUpper()
+                                    </div>
+                                    <span class="fw-bold text-dark small">@user.Name</span>
+                                </div>
+                            </td>
+                            <td class="small text-muted">@user.Email</td>
+                            <td>
+                                <span class="badge @(user.Role == "Admin" ? "bg-warning-subtle text-warning border border-warning border-opacity-10" : "bg-bg-alt text-dark border") px-2 py-1">
+                                    @user.Role
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary-light text-primary border border-primary border-opacity-10 px-2 py-1">@user.FilesCount Files</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                @if (user.Role != "Admin")
+                                {
+                                    <form asp-action="DeleteUser" method="post" onsubmit="return confirm('Are you sure you want to delete this user and all their files? This cannot be undone.');">
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="btn btn-white text-danger btn-sm shadow-sm fw-medium">
+                                            <i class="bi bi-trash me-1"></i> Delete
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="btn btn-white btn-sm shadow-sm disabled text-muted fw-medium">
+                                        <i class="bi bi-shield-lock me-1"></i> Protected
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
